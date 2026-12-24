@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laravel for Beginners</title>
+<meta name="claude:search" content="A step-by-step Laravel 13 class handout for beginners who already have Laragon. Students build a small Student App in 14 steps: first route, MySQL, CRUD, validation and middleware. Every code box and terminal command has a Copy button. Red and white tutorial page with a time plan, tools list, error table, cheat sheet and homework.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171110);--ink:light-dark(#221816,#f4ebe8);--soft:light-dark(#6a5753,#bfaaa5);
+--line:light-dark(#e6d8d4,#40302c);--red:#c9281a;--link:light-dark(#b32114,#ff9184);--code:light-dark(#faf4f2,#211816);--bar:light-dark(#f1e5e1,#2e221f);
+--pink:light-dark(#fde3df,#451d18);--mint:light-dark(#dff3e6,#15372a);--mark:light-dark(#a51f12,#ff9e92);
+--kw:light-dark(#8a1c7c,#e59bdb);--str:light-dark(#1b6436,#8fd6a6);--var:light-dark(#0b5394,#8dc3f5);--com:light-dark(#6f5f5b,#a8958f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+code,pre,figcaption span{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none}
+code{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+
+.hero{background:var(--red);color:#fff;overflow:hidden}
+.hero>div,.wrap{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+.hero>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:end}
+.hero section{padding-block:clamp(32px,6vw,80px)}
+h1{font-size:clamp(36px,5.4vw,60px);font-weight:700;letter-spacing:-.025em}
+.hero p{font-size:19px;line-height:1.45;margin:16px 0 0;max-width:34em}
+.hero a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin-top:26px;background:#fff;color:#9c1a0e;font-weight:700;text-decoration:none;border-radius:6px}
+.hero a:focus-visible{outline-color:#fff}
+.hero figure{margin:clamp(24px,5vw,64px) 0 0;background:#fff;border-radius:12px 12px 0 0;overflow:hidden;box-shadow:0 0 0 1px #8f1a0f}
+.hero figure::before{content:"127.0.0.1:8000/students";display:block;background:#f1e5e1;color:#5c4a46;font:13px/38px "JetBrains Mono",Consolas,monospace;padding-inline:16px}
+
+nav{background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;padding:0 11px;line-height:48px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a[aria-current]{color:var(--link);font-weight:700;box-shadow:inset 0 -3px var(--link)}
+nav a:hover{color:var(--link);text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+
+.step{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:clamp(34px,5vw,60px);border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.step header h2{font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.015em}
+.step header p{margin:0 0 8px;font-weight:700;color:var(--link)}.step header p span{color:var(--soft);font-weight:400;margin-left:8px}
+.step header .lead{margin:12px 0 0;font-weight:400;color:var(--soft)}.lead strong{color:var(--ink)}
+@media(min-width:1000px){.step{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:56px}.step header{position:sticky;top:80px;align-self:start}}
+.body>:first-child{margin-top:0}.body>:last-child{margin-bottom:0}
+.body p,.body li{max-width:68ch}.body p{margin:14px 0}
+.body ol,.body ul{padding-left:24px;margin:14px 0}.body li{margin:6px 0}
+h3{font-size:20px;margin:34px 0 10px}
+p code,li code,td code{background:var(--bar);padding:1px 5px;border-radius:4px;font-size:.87em}
+
+.code{margin:16px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--code)}
+.code figcaption{display:flex;align-items:center;gap:4px 14px;background:var(--bar);padding:5px 6px 5px 14px;min-height:54px}
+.code figcaption span{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.code em{font-style:normal;font-size:14px;color:var(--mark);font-weight:600;margin-left:auto;text-align:right}
+.copy{flex:none;min-width:84px;min-height:44px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font:600 15px "Instrument Sans","Segoe UI",sans-serif;cursor:pointer}
+figcaption span:nth-last-child(2)+.copy{margin-left:auto}
+.copy:hover{background:var(--red);color:#fff}.copy.ok{background:#1c6b3c;color:#fff}
+pre{margin:0;overflow-x:auto;padding:14px 16px;font-size:14px;line-height:1.55;tab-size:4}pre code{overflow-wrap:normal;white-space:pre}
+pre b{color:var(--mark)}.k,.kn,.kr,.kc,.kd,.kt{color:var(--kw)}.s1,.s2{color:var(--str)}.nv{color:var(--var)}.c1,.cp{color:var(--com)}
+.term{background:#221816;border-color:light-dark(#221816,#59433d);color:#fff}
+.term figcaption{background:#3a2a26;min-height:0;padding-block:7px}
+.cmd{display:flex;align-items:center;gap:10px;padding-right:6px}.cmd+.cmd{border-top:1px solid #4a3732}
+.cmd pre{flex:1;padding-block:18px;font-weight:600}
+.term .copy{background:#fff;color:#221816}.term .copy:hover{background:#ffc9c2}.term .copy.ok{background:#8fe0ae;color:#0d2c19}
+
+.note{padding:14px 18px;margin:18px 0;border-radius:8px;background:var(--mint);max-width:calc(68ch + 36px)}.note.warn{background:var(--pink)}
+.see strong:first-child{color:light-dark(#1c6b3c,#8fe0ae)}
+.shot{margin:18px 0}.shot img{width:100%;border:1px solid var(--line);border-radius:8px}.shot figcaption{font-size:14.5px;color:var(--soft);margin-top:6px}
+.mid{max-width:620px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 20px;align-items:start}
+
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15.5px}
+th{text-align:left;font-size:14.5px;color:var(--soft);font-weight:600}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.pairs td:first-child{width:46%}.err td:first-child{font-weight:600;width:36%}
+.body .plan{list-style:none;padding:0;margin:0}.plan li{display:grid;grid-template-columns:112px minmax(0,1fr);max-width:none;margin:0;padding:11px 0;border-bottom:1px solid var(--line)}
+.plan time{font-variant-numeric:tabular-nums;color:var(--soft)}.plan div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
+.plan i{grid-column:1/-1;height:8px;margin-top:6px;background:var(--red);border-radius:2px;min-width:0}
+.body .flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.flow li{margin:0;padding:12px;border-radius:8px;background:var(--bar)}.flow li.hot{background:var(--red);color:#fff}
+.flow strong,.flow span{display:block}.flow span{font-size:14.5px;line-height:1.35}
+
+@media(max-width:760px){.hero>div{grid-template-columns:minmax(0,1fr);gap:0}.hero section{padding-bottom:0}.hero figure{margin-top:28px}}
+@media(max-width:600px){.code figcaption{flex-wrap:wrap}.code:not(.term) figcaption span{flex:1 1 100%}.code em{margin-left:0;margin-right:auto;text-align:left}pre{font-size:13px;padding-inline:14px}
+.plan li{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;width:auto!important}
+.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:400}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="hero"><div>
+<section>
+<h1>Laravel for Beginners</h1>
+<p>Build a Student App step by step in 2 hours. You will add, show, edit and delete students, then protect the app with a middleware.</p>
+<p>Follow the steps in order. Press <strong>Copy</strong> on any code box, paste it, and check your screen before you go on.</p>
+<a href="#step-1">Start with step 1</a>
+</section>
+<figure><img src="img/list.webp" width="1200" height="691" alt="The finished Student App: a list of three students with Add, Edit and Delete buttons"></figure>
+</div></div>
+<nav aria-label="Steps"><div class="wrap"><a href="#time-plan">Time plan</a><a href="#what-is-laravel">What is Laravel?</a><a href="#tools">Tools</a><a href="#step-1">1. Start</a><a href="#step-2">2. Create project</a><a href="#step-3">3. Folders</a><a href="#step-4">4. Run</a><a href="#step-5">5. First route</a><a href="#step-6">6. Database</a><a href="#step-7">7. Model</a><a href="#step-8">8. Routes</a><a href="#step-9">9. Layout</a><a href="#step-10">10. Read</a><a href="#step-11">11. Create</a><a href="#step-12">12. Update</a><a href="#step-13">13. Delete</a><a href="#step-14">14. Middleware</a><a href="#errors">Errors</a><a href="#cheat-sheet">Cheat sheet</a><a href="#homework">Homework</a><a href="#full-controller">Full controller</a></div></nav>
+<main class="wrap">
+<section class="step" id="time-plan"><header><h2>Time plan</h2><p class="lead">Two hours, from an open Laragon to a protected app.</p></header><div class="body"><ol class="plan"><li><time>0:00 – 0:10</time><div><strong>Start Laragon and start the Laravel download</strong><a href="#step-1">Steps 1 and 2</a><i style="margin-left:0.00%;width:8.33%"></i></div></li><li><time>0:10 – 0:20</time><div><strong>While it downloads: what Laravel is, and the tools</strong><a href="#what-is-laravel">What is Laravel?</a><i style="margin-left:8.33%;width:8.33%"></i></div></li><li><time>0:20 – 0:40</time><div><strong>Open the project, run it, make the first pages</strong><a href="#step-3">Steps 3 to 5</a><i style="margin-left:16.67%;width:16.67%"></i></div></li><li><time>0:40 – 1:05</time><div><strong>Database, model, controller, routes, layout</strong><a href="#step-6">Steps 6 to 9</a><i style="margin-left:33.33%;width:20.83%"></i></div></li><li><time>1:05 – 1:40</time><div><strong>CRUD: read, create, update, delete</strong><a href="#step-10">Steps 10 to 13</a><i style="margin-left:54.17%;width:29.17%"></i></div></li><li><time>1:40 – 1:55</time><div><strong>Middleware</strong><a href="#step-14">Step 14</a><i style="margin-left:83.33%;width:12.50%"></i></div></li><li><time>1:55 – 2:00</time><div><strong>Questions and homework</strong><a href="#homework">Homework</a><i style="margin-left:95.83%;width:4.17%"></i></div></li></ol><h3>Before you start</h3>
+<ul>
+<li>Laragon is already installed in <code>D:\laragon</code>. If yours is in another folder, use that folder.</li>
+<li>VS Code (or any code editor) is installed.</li>
+<li>The internet is working. We need it to download Laravel.</li>
+<li>You know a little HTML and PHP.</li>
+</ul></div></section><section class="step" id="what-is-laravel"><header><h2>What is Laravel?</h2><p class="lead">Laravel is a <strong>PHP framework</strong>. It gives you ready-made parts, so you do not write everything from zero.</p></header><div class="body">
+<p>Laravel puts your code in three main places. This is called <strong>MVC</strong>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Its job</th><th>In our app</th></tr></thead><tbody><tr><td data-l="Part"><strong>Model</strong></td><td data-l="Its job">Talks to the database</td><td data-l="In our app"><code>Student.php</code></td></tr><tr><td data-l="Part"><strong>View</strong></td><td data-l="Its job">The page the user sees</td><td data-l="In our app"><code>index.blade.php</code></td></tr><tr><td data-l="Part"><strong>Controller</strong></td><td data-l="Its job">Takes the request and decides what to do</td><td data-l="In our app"><code>StudentController.php</code></td></tr></tbody></table></div>
+<h3>What happens when you open a page</h3>
+<ol class="flow"><li><strong>Browser</strong><span>opens /students</span></li><li><strong>Route</strong><span>finds the right code</span></li><li class=hot><strong>Middleware</strong><span>checks: allowed?</span></li><li><strong>Controller</strong><span>does the work</span></li><li><strong>Model</strong><span>gets the data</span></li><li><strong>View</strong><span>shows the page</span></li></ol></div></section><section class="step" id="tools"><header><h2>The tools, from start to end</h2><p class="lead">Laravel also has tools that use Node.js. We do not need Node.js today.</p></header><div class="body"><div class="scroll"><table class="stack"><thead><tr><th>Tool</th><th>What it does</th><th>When we use it</th></tr></thead><tbody><tr><td data-l="Tool"><strong>Laragon</strong></td><td data-l="What it does">Runs PHP and MySQL on your PC</td><td data-l="When we use it">Step 1, and all the time</td></tr><tr><td data-l="Tool"><strong>Terminal</strong></td><td data-l="What it does">The place to type commands</td><td data-l="When we use it">Step 1, and all the time</td></tr><tr><td data-l="Tool"><strong>Composer</strong></td><td data-l="What it does">Downloads Laravel and other PHP packages. It comes with Laragon</td><td data-l="When we use it">Steps 1 and 2</td></tr><tr><td data-l="Tool"><strong>VS Code</strong></td><td data-l="What it does">The editor where you write code</td><td data-l="When we use it">Step 3, and all the time</td></tr><tr><td data-l="Tool"><strong>Artisan</strong></td><td data-l="What it does">Laravel's helper. It makes files and runs the app</td><td data-l="When we use it">From step 4</td></tr><tr><td data-l="Tool"><strong>Browser</strong></td><td data-l="What it does">Shows your app</td><td data-l="When we use it">From step 4</td></tr><tr><td data-l="Tool"><strong>Blade</strong></td><td data-l="What it does">Laravel's way to write HTML pages with data</td><td data-l="When we use it">From step 5</td></tr><tr><td data-l="Tool"><strong>MySQL</strong></td><td data-l="What it does">The database. It keeps the data</td><td data-l="When we use it">From step 6</td></tr><tr><td data-l="Tool"><strong>HeidiSQL</strong></td><td data-l="What it does">Lets you look inside the database. It comes with Laragon</td><td data-l="When we use it">Step 7</td></tr><tr><td data-l="Tool"><strong>Eloquent</strong></td><td data-l="What it does">Laravel's way to use the database without writing SQL</td><td data-l="When we use it">From step 10</td></tr></tbody></table></div></div></section>
+<section class="step" id="step-1"><header><p>Step 1 <span>5 min</span></p><h2>Start Laragon and choose PHP 8.3</h2></header><div class="body">
+<ol>
+<li>Open Laragon and click <strong>Start All</strong>. Apache and MySQL must be running.</li>
+<li>Click <strong>Menu → PHP → Version</strong> and choose <strong>php-8.3</strong> or a higher number.</li>
+<li>Click the <strong>Terminal</strong> button in Laragon. If a terminal was already open, close it and open a new one.</li>
+<li>Check PHP and Composer. Run these one by one:</li>
+</ol>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>php -v</code></pre><button type="button" class="copy" aria-label="Copy command: php -v">Copy</button></div><div class="cmd"><pre tabindex="0"><code>composer -V</code></pre><button type="button" class="copy" aria-label="Copy command: composer -V">Copy</button></div></figure>
+<p class="see"><strong>Check:</strong> The first must show <strong>PHP 8.3</strong> or higher. The second must show <strong>Composer version 2</strong>.</p>
+<p>You do <strong>not</strong> need to install Composer, because it comes with Laragon. If you see “composer is not recognized”, you are in a
+different terminal. Open it again with the <strong>Terminal</strong> button in Laragon.</p>
+<div class="note warn"><strong>Do not skip the PHP check.</strong> Laravel 13 needs PHP 8.3 or higher. With an old PHP such as 7.4 you will not get an error. Composer will quietly install the very old Laravel 8, and this guide will not match.</div></div></section>
+<section class="step" id="step-2"><header><p>Step 2 <span>5 min</span></p><h2>Create the Laravel project</h2></header><div class="body">
+<p>Run these two commands in the Laragon Terminal, one by one:</p>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>cd /d D:\laragon\www</code></pre><button type="button" class="copy" aria-label="Copy command: cd /d D:\laragon\www">Copy</button></div><div class="cmd"><pre tabindex="0"><code>composer create-project laravel/laravel student-app</code></pre><button type="button" class="copy" aria-label="Copy command: composer create-project laravel/laravel student-app">Copy</button></div></figure>
+<p>This makes a new folder <code>student-app</code> and downloads Laravel into it. <strong>It can take 5 minutes or more.</strong>
+While you wait, read <a href="#what-is-laravel">What is Laravel?</a> When it finishes, go into the folder and check:</p>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>cd student-app</code></pre><button type="button" class="copy" aria-label="Copy command: cd student-app">Copy</button></div><div class="cmd"><pre tabindex="0"><code>php artisan --version</code></pre><button type="button" class="copy" aria-label="Copy command: php artisan --version">Copy</button></div></figure>
+<p class="see"><strong>Check:</strong> You should see <strong>Laravel Framework 13</strong> and some more numbers.</p></div></section>
+<section class="step" id="step-3"><header><p>Step 3 <span>5 min</span></p><h2>Open the project and know the folders</h2></header><div class="body">
+<p>In VS Code click <strong>File → Open Folder</strong> and choose <code>D:\laragon\www\student-app</code>. There are many files. Today you only need these:</p>
+<div class="scroll"><table class="pairs"><thead><tr><th>File or folder</th><th>What is inside</th></tr></thead><tbody><tr><td data-l="File or folder"><code>routes/web.php</code></td><td data-l="What is inside">The web addresses (URLs) of your app</td></tr><tr><td data-l="File or folder"><code>app/Http/Controllers</code></td><td data-l="What is inside">Controllers</td></tr><tr><td data-l="File or folder"><code>app/Http/Middleware</code></td><td data-l="What is inside">Middleware (we make this folder in step 14)</td></tr><tr><td data-l="File or folder"><code>app/Models</code></td><td data-l="What is inside">Models</td></tr><tr><td data-l="File or folder"><code>resources/views</code></td><td data-l="What is inside">Views, the HTML pages. The files end with <code>.blade.php</code></td></tr><tr><td data-l="File or folder"><code>database/migrations</code></td><td data-l="What is inside">Files that create the database tables</td></tr><tr><td data-l="File or folder"><code>bootstrap/app.php</code></td><td data-l="What is inside">App settings. We add our middleware name here</td></tr><tr><td data-l="File or folder"><code>.env</code></td><td data-l="What is inside">Settings for this PC, such as the database name</td></tr><tr><td data-l="File or folder"><code>vendor</code></td><td data-l="What is inside">Laravel itself. <strong>Never change anything here</strong></td></tr></tbody></table></div></div></section>
+<section class="step" id="step-4"><header><p>Step 4 <span>5 min</span></p><h2>Run the app</h2></header><div class="body">
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>php artisan serve</code></pre><button type="button" class="copy" aria-label="Copy command: php artisan serve">Copy</button></div></figure>
+<p>Open <strong>http://127.0.0.1:8000</strong> in the browser. You should see the Laravel welcome page.</p>
+<figure class="shot mid"><img src="img/welcome.webp" width="1200" height="640" alt="The Laravel welcome page"><figcaption>The Laravel welcome page</figcaption></figure>
+<p>Keep this terminal open, because it is running your app. To stop the app, press <strong>Ctrl + C</strong>.</p>
+<p>Open a <strong>second</strong> Laragon Terminal for the other commands, and run this in it first:</p>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>cd /d D:\laragon\www\student-app</code></pre><button type="button" class="copy" aria-label="Copy command: cd /d D:\laragon\www\student-app">Copy</button></div></figure></div></section>
+<section class="step" id="step-5"><header><p>Step 5 <span>10 min</span></p><h2>Your first route and your first view</h2></header><div class="body">
+<p>A <strong>route</strong> connects a web address to some code. Open <code>routes/web.php</code> and make it look like this:</p>
+<figure class="code"><figcaption><span>routes/web.php</span><em>replace all</em><button type="button" class="copy" aria-label="Copy code: routes/web.php">Copy</button></figcaption><pre tabindex="0"><code><span class="cp">&lt;?php</span>
+
+<span class="k">use</span> <span class="nx">Illuminate\Support\Facades\Route</span><span class="p">;</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;welcome&#39;</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/hello&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="s1">&#39;Hello Laravel!&#39;</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/about&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;about&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;name&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;Kamal&#39;</span><span class="p">]);</span>
+<span class="p">});</span></code></pre></figure>
+<p>Now make a new file for the view. <code>{{ }}</code> prints a value on the page.</p>
+<figure class="code"><figcaption><span>resources/views/about.blade.php</span><em>new file</em><button type="button" class="copy" aria-label="Copy code: resources/views/about.blade.php">Copy</button></figcaption><pre tabindex="0"><code>&lt;h1&gt;About me&lt;/h1&gt;
+&lt;p&gt;My name is <b>{{ $name }}</b>.&lt;/p&gt;
+&lt;p&gt;Today is <b>{{ date('d M Y') }}</b>.&lt;/p&gt;</code></pre></figure>
+<p>Open these two addresses in the browser:</p>
+<div class="two"><figure class="shot "><img src="img/hello.webp" width="900" height="80" alt="127.0.0.1:8000/hello"><figcaption>127.0.0.1:8000/hello</figcaption></figure><figure class="shot "><img src="img/about.webp" width="900" height="271" alt="127.0.0.1:8000/about"><figcaption>127.0.0.1:8000/about</figcaption></figure></div>
+<div class="note tip"><strong>Try it:</strong> change the name in the route to your own name, save, and refresh the page.</div></div></section>
+<section class="step" id="step-6"><header><p>Step 6 <span>5 min</span></p><h2>Connect the MySQL database</h2></header><div class="body">
+<p>Open the <code>.env</code> file and find the line <code>DB_CONNECTION=sqlite</code>. Change the six <code>DB_</code> lines to this.
+<strong>Remove the <code>#</code></strong> at the start of the lines.</p>
+<figure class="code"><figcaption><span>.env</span><em>change these 6 lines</em><button type="button" class="copy" aria-label="Copy code: .env">Copy</button></figcaption><pre tabindex="0"><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=student_app
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></figure>
+<p>In Laragon the MySQL user is <code>root</code> and the password is empty. We do not create the database by hand. Laravel does it for us in the next step.</p></div></section>
+<section class="step" id="step-7"><header><p>Step 7 <span>10 min</span></p><h2>Make the model, migration and controller</h2></header><div class="body">
+<p>One command makes all three files. Run it in your second terminal:</p>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>php artisan make:model Student -mcr</code></pre><button type="button" class="copy" aria-label="Copy command: php artisan make:model Student -mcr">Copy</button></div></figure>
+<p><code>m</code> = migration, <code>c</code> = controller, <code>r</code> = resource (the controller gets all the CRUD functions).</p>
+<h3>a) The migration</h3>
+<p>It describes the table. Open the new file in <code>database/migrations</code>. Its name ends with <code>create_students_table.php</code>.
+Change only the <code>up()</code> part:</p>
+<figure class="code"><figcaption><span>..._create_students_table.php</span><em>change this function</em><button type="button" class="copy" aria-label="Copy code: ..._create_students_table.php">Copy</button></figcaption><pre tabindex="0"><code>    <span class="k">public</span> <span class="k">function</span> <span class="nf">up</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+    <span class="p">{</span>
+        <span class="nx">Schema</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="s1">&#39;students&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">(</span><span class="nx">Blueprint</span> <span class="nv">$table</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">id</span><span class="p">();</span>
+            <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">string</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">);</span>
+            <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">string</span><span class="p">(</span><span class="s1">&#39;email&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">unique</span><span class="p">();</span>
+            <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">string</span><span class="p">(</span><span class="s1">&#39;course&#39;</span><span class="p">);</span>
+            <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">timestamps</span><span class="p">();</span>
+        <span class="p">});</span>
+    <span class="p">}</span></code></pre></figure>
+<h3>b) The model</h3>
+<p><code>$fillable</code> is the list of columns that a form is allowed to fill.</p>
+<figure class="code"><figcaption><span>app/Models/Student.php</span><em>replace all</em><button type="button" class="copy" aria-label="Copy code: app/Models/Student.php">Copy</button></figcaption><pre tabindex="0"><code><span class="cp">&lt;?php</span>
+
+<span class="k">namespace</span> <span class="nx">App\Models</span><span class="p">;</span>
+
+<span class="k">use</span> <span class="nx">Illuminate\Database\Eloquent\Model</span><span class="p">;</span>
+
+<span class="k">class</span> <span class="nc">Student</span> <span class="k">extends</span> <span class="nx">Model</span>
+<span class="p">{</span>
+    <span class="k">protected</span> <span class="nv">$fillable</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="s1">&#39;email&#39;</span><span class="p">,</span> <span class="s1">&#39;course&#39;</span><span class="p">];</span>
+<span class="p">}</span></code></pre></figure>
+<h3>c) Create the tables</h3>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>php artisan migrate</code></pre><button type="button" class="copy" aria-label="Copy command: php artisan migrate">Copy</button></div></figure>
+<p>Laravel says the database does not exist and asks <strong>“Would you like to create it?”</strong> Choose <strong>Yes</strong> and press Enter.</p>
+<p class="see"><strong>Check:</strong> Every line should end with <strong>DONE</strong>. To look at the table, click <strong>Database</strong> in Laragon, open the connection, then open <code>student_app</code> → <code>students</code>.</p></div></section>
+<section class="step" id="step-8"><header><p>Step 8 <span>5 min</span></p><h2>Make the routes for CRUD</h2></header><div class="body">
+<p><strong>CRUD</strong> means Create, Read, Update, Delete. One line of code makes all the routes. Replace everything in <code>routes/web.php</code>:</p>
+<figure class="code"><figcaption><span>routes/web.php</span><em>replace all</em><button type="button" class="copy" aria-label="Copy code: routes/web.php">Copy</button></figcaption><pre tabindex="0"><code><span class="cp">&lt;?php</span>
+
+<span class="k">use</span> <span class="nx">App\Http\Controllers\StudentController</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">Illuminate\Support\Facades\Route</span><span class="p">;</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">redirect</span><span class="p">(</span><span class="s1">&#39;/students&#39;</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">resource</span><span class="p">(</span><span class="s1">&#39;students&#39;</span><span class="p">,</span> <span class="nx">StudentController</span><span class="o">::</span><span class="na">class</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">except</span><span class="p">([</span><span class="s1">&#39;show&#39;</span><span class="p">]);</span></code></pre></figure>
+<p>See the routes you made:</p>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>php artisan route:list</code></pre><button type="button" class="copy" aria-label="Copy command: php artisan route:list">Copy</button></div></figure>
+<p>These are the important ones:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>CRUD</th><th>Method</th><th>Address</th><th>Controller function</th></tr></thead><tbody><tr><td data-l="CRUD"><strong>Read</strong></td><td data-l="Method">GET</td><td data-l="Address"><code>/students</code></td><td data-l="Controller function"><code>index</code> shows the list</td></tr><tr><td data-l="CRUD"><strong>Create</strong></td><td data-l="Method">GET</td><td data-l="Address"><code>/students/create</code></td><td data-l="Controller function"><code>create</code> shows the empty form</td></tr><tr><td data-l="CRUD"><strong>Create</strong></td><td data-l="Method">POST</td><td data-l="Address"><code>/students</code></td><td data-l="Controller function"><code>store</code> saves the new student</td></tr><tr><td data-l="CRUD"><strong>Update</strong></td><td data-l="Method">GET</td><td data-l="Address"><code>/students/{student}/edit</code></td><td data-l="Controller function"><code>edit</code> shows the form with old data</td></tr><tr><td data-l="CRUD"><strong>Update</strong></td><td data-l="Method">PUT</td><td data-l="Address"><code>/students/{student}</code></td><td data-l="Controller function"><code>update</code> saves the changes</td></tr><tr><td data-l="CRUD"><strong>Delete</strong></td><td data-l="Method">DELETE</td><td data-l="Address"><code>/students/{student}</code></td><td data-l="Controller function"><code>destroy</code> removes the student</td></tr></tbody></table></div></div></section>
+<section class="step" id="step-9"><header><p>Step 9 <span>5 min</span></p><h2>Make the layout</h2></header><div class="body">
+<p>The layout is the part that is the same on every page. Each page puts its own content where <code>@yield('content')</code> is.
+The Bootstrap link makes the page look nice.</p>
+<figure class="code"><figcaption><span>resources/views/layout.blade.php</span><em>new file</em><button type="button" class="copy" aria-label="Copy code: resources/views/layout.blade.php">Copy</button></figcaption><pre tabindex="0"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Student App&lt;/title&gt;
+    &lt;link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"&gt;
+&lt;/head&gt;
+&lt;body class="container py-4"&gt;
+    &lt;h1 class="mb-4"&gt;Student App&lt;/h1&gt;
+
+    <b>@if</b> (session('success'))
+        &lt;div class="alert alert-success"&gt;<b>{{ session('success') }}</b>&lt;/div&gt;
+    <b>@endif</b>
+
+    <b>@if</b> (session('error'))
+        &lt;div class="alert alert-danger"&gt;<b>{{ session('error') }}</b>&lt;/div&gt;
+    <b>@endif</b>
+
+    <b>@foreach</b> ($errors-&gt;all() as $error)
+        &lt;div class="alert alert-danger"&gt;<b>{{ $error }}</b>&lt;/div&gt;
+    <b>@endforeach</b>
+
+    <b>@yield</b>('content')
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></figure></div></section>
+<section class="step" id="step-10"><header><p>Step 10 <span>10 min</span></p><h2>Read: show all students</h2></header><div class="body">
+<p>Open <code>app/Http/Controllers/StudentController.php</code>. The functions are already there, but they are empty. Fill in <code>index</code>:</p>
+<figure class="code"><figcaption><span>StudentController.php</span><em>change this function</em><button type="button" class="copy" aria-label="Copy code: StudentController.php">Copy</button></figcaption><pre tabindex="0"><code>    <span class="c1">// READ: show all students</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">index</span><span class="p">()</span>
+    <span class="p">{</span>
+        <span class="nv">$students</span> <span class="o">=</span> <span class="nx">Student</span><span class="o">::</span><span class="na">all</span><span class="p">();</span>
+
+        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;students&#39;</span> <span class="o">=&gt;</span> <span class="nv">$students</span><span class="p">]);</span>
+    <span class="p">}</span></code></pre></figure>
+<p>Make a new folder <code>students</code> inside <code>resources/views</code>, and make this file in it:</p>
+<figure class="code"><figcaption><span>resources/views/students/index.blade.php</span><em>new file</em><button type="button" class="copy" aria-label="Copy code: resources/views/students/index.blade.php">Copy</button></figcaption><pre tabindex="0"><code><b>@extends</b>('layout')
+
+<b>@section</b>('content')
+    &lt;a href="<b>{{ route('students.create') }}</b>" class="btn btn-primary mb-3"&gt;Add Student&lt;/a&gt;
+
+    &lt;table class="table table-bordered"&gt;
+        &lt;tr&gt;
+            &lt;th&gt;ID&lt;/th&gt;
+            &lt;th&gt;Name&lt;/th&gt;
+            &lt;th&gt;Email&lt;/th&gt;
+            &lt;th&gt;Course&lt;/th&gt;
+            &lt;th&gt;Action&lt;/th&gt;
+        &lt;/tr&gt;
+
+        <b>@forelse</b> ($students as $student)
+            &lt;tr&gt;
+                &lt;td&gt;<b>{{ $student-&gt;id }}</b>&lt;/td&gt;
+                &lt;td&gt;<b>{{ $student-&gt;name }}</b>&lt;/td&gt;
+                &lt;td&gt;<b>{{ $student-&gt;email }}</b>&lt;/td&gt;
+                &lt;td&gt;<b>{{ $student-&gt;course }}</b>&lt;/td&gt;
+                &lt;td&gt;
+                    &lt;a href="<b>{{ route('students.edit', $student) }}</b>"
+                       class="btn btn-sm btn-warning"&gt;Edit&lt;/a&gt;
+
+                    &lt;form action="<b>{{ route('students.destroy', $student) }}</b>"
+                          method="POST" class="d-inline"&gt;
+                        <b>@csrf</b>
+                        <b>@method</b>('DELETE')
+                        &lt;button class="btn btn-sm btn-danger"
+                            onclick="return confirm('Delete this student?')"&gt;Delete&lt;/button&gt;
+                    &lt;/form&gt;
+                &lt;/td&gt;
+            &lt;/tr&gt;
+        <b>@empty</b>
+            &lt;tr&gt;
+                &lt;td colspan="5"&gt;No students yet.&lt;/td&gt;
+            &lt;/tr&gt;
+        <b>@endforelse</b>
+    &lt;/table&gt;
+<b>@endsection</b></code></pre></figure>
+<p class="see"><strong>Check:</strong> Open <strong>http://127.0.0.1:8000/students</strong>. You should see this empty list. The buttons will work after the next steps.</p>
+<figure class="shot mid"><img src="img/list_empty.webp" width="1200" height="402" alt="The list is empty, because we have no students yet"><figcaption>The list is empty, because we have no students yet</figcaption></figure></div></section>
+<section class="step" id="step-11"><header><p>Step 11 <span>10 min</span></p><h2>Create: add a student</h2></header><div class="body">
+<p>We need two functions. <code>create</code> shows the form and <code>store</code> saves it. <code>validate</code> checks the data first. If something is wrong,
+Laravel goes back to the form and shows the errors.</p>
+<figure class="code"><figcaption><span>StudentController.php</span><em>change these 2 functions</em><button type="button" class="copy" aria-label="Copy code: StudentController.php">Copy</button></figcaption><pre tabindex="0"><code>    <span class="c1">// CREATE: show the empty form</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">create</span><span class="p">()</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;students.create&#39;</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// CREATE: save the new student</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">store</span><span class="p">(</span><span class="nx">Request</span> <span class="nv">$request</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$data</span> <span class="o">=</span> <span class="nv">$request</span><span class="o">-&gt;</span><span class="na">validate</span><span class="p">([</span>
+            <span class="s1">&#39;name&#39;</span>   <span class="o">=&gt;</span> <span class="s1">&#39;required|max:100&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;email&#39;</span>  <span class="o">=&gt;</span> <span class="s1">&#39;required|email|unique:students&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;course&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;required&#39;</span><span class="p">,</span>
+        <span class="p">]);</span>
+
+        <span class="nx">Student</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="nv">$data</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">route</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">)</span>
+            <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Student added.&#39;</span><span class="p">);</span>
+    <span class="p">}</span></code></pre></figure>
+<figure class="code"><figcaption><span>resources/views/students/create.blade.php</span><em>new file</em><button type="button" class="copy" aria-label="Copy code: resources/views/students/create.blade.php">Copy</button></figcaption><pre tabindex="0"><code><b>@extends</b>('layout')
+
+<b>@section</b>('content')
+    &lt;h2&gt;Add Student&lt;/h2&gt;
+
+    &lt;form action="<b>{{ route('students.store') }}</b>" method="POST"&gt;
+        <b>@csrf</b>
+
+        &lt;label&gt;Name&lt;/label&gt;
+        &lt;input type="text" name="name" value="<b>{{ old('name') }}</b>"
+               class="form-control mb-3"&gt;
+
+        &lt;label&gt;Email&lt;/label&gt;
+        &lt;input type="text" name="email" value="<b>{{ old('email') }}</b>"
+               class="form-control mb-3"&gt;
+
+        &lt;label&gt;Course&lt;/label&gt;
+        &lt;input type="text" name="course" value="<b>{{ old('course') }}</b>"
+               class="form-control mb-3"&gt;
+
+        &lt;button class="btn btn-success"&gt;Save&lt;/button&gt;
+        &lt;a href="<b>{{ route('students.index') }}</b>" class="btn btn-secondary"&gt;Back&lt;/a&gt;
+    &lt;/form&gt;
+<b>@endsection</b></code></pre></figure>
+<p><code>@csrf</code> is a security code. Put it in every form that saves data. <code>old('name')</code> keeps what the user typed if there is an error.</p>
+<div class="note tip"><strong>Test it:</strong> first type a wrong email and leave the course empty. Then add three correct students.</div>
+<div class="two"><figure class="shot "><img src="img/validation.webp" width="1200" height="934" alt="Wrong data: Laravel shows the errors"><figcaption>Wrong data: Laravel shows the errors</figcaption></figure><figure class="shot "><img src="img/list.webp" width="1200" height="691" alt="Correct data: the students are saved"><figcaption>Correct data: the students are saved</figcaption></figure></div></div></section>
+<section class="step" id="step-12"><header><p>Step 12 <span>10 min</span></p><h2>Update: edit a student</h2></header><div class="body">
+<p><code>edit</code> shows the form with the old data and <code>update</code> saves the changes. Laravel finds the right student from the number in the address.</p>
+<figure class="code"><figcaption><span>StudentController.php</span><em>change these 2 functions</em><button type="button" class="copy" aria-label="Copy code: StudentController.php">Copy</button></figcaption><pre tabindex="0"><code>    <span class="c1">// UPDATE: show the form with the old data</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">edit</span><span class="p">(</span><span class="nx">Student</span> <span class="nv">$student</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;students.edit&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;student&#39;</span> <span class="o">=&gt;</span> <span class="nv">$student</span><span class="p">]);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// UPDATE: save the changes</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">update</span><span class="p">(</span><span class="nx">Request</span> <span class="nv">$request</span><span class="p">,</span> <span class="nx">Student</span> <span class="nv">$student</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$data</span> <span class="o">=</span> <span class="nv">$request</span><span class="o">-&gt;</span><span class="na">validate</span><span class="p">([</span>
+            <span class="s1">&#39;name&#39;</span>   <span class="o">=&gt;</span> <span class="s1">&#39;required|max:100&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;email&#39;</span>  <span class="o">=&gt;</span> <span class="s1">&#39;required|email|unique:students,email,&#39;</span> <span class="o">.</span> <span class="nv">$student</span><span class="o">-&gt;</span><span class="na">id</span><span class="p">,</span>
+            <span class="s1">&#39;course&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;required&#39;</span><span class="p">,</span>
+        <span class="p">]);</span>
+
+        <span class="nv">$student</span><span class="o">-&gt;</span><span class="na">update</span><span class="p">(</span><span class="nv">$data</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">route</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">)</span>
+            <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Student updated.&#39;</span><span class="p">);</span>
+    <span class="p">}</span></code></pre></figure>
+<p>In the email rule, <code>$student-&gt;id</code> means “do not count this student”. Without it, you could not save a student with the same email again.</p>
+<p>The edit page is almost the same as the create page:</p>
+<figure class="code"><figcaption><span>resources/views/students/edit.blade.php</span><em>new file</em><button type="button" class="copy" aria-label="Copy code: resources/views/students/edit.blade.php">Copy</button></figcaption><pre tabindex="0"><code><b>@extends</b>('layout')
+
+<b>@section</b>('content')
+    &lt;h2&gt;Edit Student&lt;/h2&gt;
+
+    &lt;form action="<b>{{ route('students.update', $student) }}</b>" method="POST"&gt;
+        <b>@csrf</b>
+        <b>@method</b>('PUT')
+
+        &lt;label&gt;Name&lt;/label&gt;
+        &lt;input type="text" name="name" value="<b>{{ old('name', $student-&gt;name) }}</b>"
+               class="form-control mb-3"&gt;
+
+        &lt;label&gt;Email&lt;/label&gt;
+        &lt;input type="text" name="email" value="<b>{{ old('email', $student-&gt;email) }}</b>"
+               class="form-control mb-3"&gt;
+
+        &lt;label&gt;Course&lt;/label&gt;
+        &lt;input type="text" name="course" value="<b>{{ old('course', $student-&gt;course) }}</b>"
+               class="form-control mb-3"&gt;
+
+        &lt;button class="btn btn-success"&gt;Update&lt;/button&gt;
+        &lt;a href="<b>{{ route('students.index') }}</b>" class="btn btn-secondary"&gt;Back&lt;/a&gt;
+    &lt;/form&gt;
+<b>@endsection</b></code></pre></figure>
+<p>An HTML form can only send GET or POST, so <code>@method('PUT')</code> tells Laravel that this is an update.</p>
+<p class="see"><strong>Check:</strong> Click <strong>Edit</strong>, change the course and click <strong>Update</strong>. You should see “Student updated.”</p></div></section>
+<section class="step" id="step-13"><header><p>Step 13 <span>5 min</span></p><h2>Delete: remove a student</h2></header><div class="body">
+<p>The Delete button is already in the list from step 10. We only need the function:</p>
+<figure class="code"><figcaption><span>StudentController.php</span><em>change this function</em><button type="button" class="copy" aria-label="Copy code: StudentController.php">Copy</button></figcaption><pre tabindex="0"><code>    <span class="c1">// DELETE: remove the student</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">destroy</span><span class="p">(</span><span class="nx">Student</span> <span class="nv">$student</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$student</span><span class="o">-&gt;</span><span class="na">delete</span><span class="p">();</span>
+
+        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">route</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">)</span>
+            <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Student deleted.&#39;</span><span class="p">);</span>
+    <span class="p">}</span></code></pre></figure>
+<p class="see"><strong>Check:</strong> Click <strong>Delete</strong> and then <strong>OK</strong>. You should see “Student deleted.”</p>
+<div class="note tip"><strong>Well done! Your CRUD is complete.</strong> You can create, read, update and delete.</div></div></section>
+<section class="step" id="step-14"><header><p>Step 14 <span>15 min</span></p><h2>Middleware: protect your pages</h2></header><div class="body">
+<p>A middleware is like a <strong>security guard at a gate</strong>. It checks every request before it reaches the controller. If the check is OK,
+the request goes in. If not, it is sent back. We want this rule: <strong>everyone can see the list, but only the teacher can add, edit or delete.</strong></p>
+<h3>a) Make the middleware</h3>
+<figure class="code term"><figcaption><span>Laragon Terminal</span></figcaption><div class="cmd"><pre tabindex="0"><code>php artisan make:middleware TeacherOnly</code></pre><button type="button" class="copy" aria-label="Copy command: php artisan make:middleware TeacherOnly">Copy</button></div></figure>
+<figure class="code"><figcaption><span>app/Http/Middleware/TeacherOnly.php</span><em>replace all</em><button type="button" class="copy" aria-label="Copy code: app/Http/Middleware/TeacherOnly.php">Copy</button></figcaption><pre tabindex="0"><code><span class="cp">&lt;?php</span>
+
+<span class="k">namespace</span> <span class="nx">App\Http\Middleware</span><span class="p">;</span>
+
+<span class="k">use</span> <span class="nx">Closure</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">Illuminate\Http\Request</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">Symfony\Component\HttpFoundation\Response</span><span class="p">;</span>
+
+<span class="k">class</span> <span class="nc">TeacherOnly</span>
+<span class="p">{</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">handle</span><span class="p">(</span><span class="nx">Request</span> <span class="nv">$request</span><span class="p">,</span> <span class="nx">Closure</span> <span class="nv">$next</span><span class="p">)</span><span class="o">:</span> <span class="nx">Response</span>
+    <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span> <span class="nx">session</span><span class="p">(</span><span class="s1">&#39;is_teacher&#39;</span><span class="p">))</span> <span class="p">{</span>
+            <span class="k">return</span> <span class="nx">redirect</span><span class="p">(</span><span class="s1">&#39;/students&#39;</span><span class="p">)</span>
+                <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;error&#39;</span><span class="p">,</span> <span class="s1">&#39;Stop! Only the teacher can do that.&#39;</span><span class="p">);</span>
+        <span class="p">}</span>
+
+        <span class="k">return</span> <span class="nv">$next</span><span class="p">(</span><span class="nv">$request</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+<p><code>$next($request)</code> means “OK, you can go in”.</p>
+<h3>b) Give it a short name</h3>
+<p>Open <code>bootstrap/app.php</code> and change only the <code>withMiddleware</code> part:</p>
+<figure class="code"><figcaption><span>bootstrap/app.php</span><em>change this part</em><button type="button" class="copy" aria-label="Copy code: bootstrap/app.php">Copy</button></figcaption><pre tabindex="0"><code>    <span class="o">-&gt;</span><span class="na">withMiddleware</span><span class="p">(</span><span class="k">function</span> <span class="p">(</span><span class="nx">Middleware</span> <span class="nv">$middleware</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
+        <span class="nv">$middleware</span><span class="o">-&gt;</span><span class="na">alias</span><span class="p">([</span>
+            <span class="s1">&#39;teacher&#39;</span> <span class="o">=&gt;</span> <span class="nx">\App\Http\Middleware\TeacherOnly</span><span class="o">::</span><span class="na">class</span><span class="p">,</span>
+        <span class="p">]);</span>
+    <span class="p">})</span></code></pre></figure>
+<h3>c) Use it in the routes</h3>
+<p>All the routes inside the <code>middleware('teacher')</code> group are now protected:</p>
+<figure class="code"><figcaption><span>routes/web.php</span><em>replace all</em><button type="button" class="copy" aria-label="Copy code: routes/web.php">Copy</button></figcaption><pre tabindex="0"><code><span class="cp">&lt;?php</span>
+
+<span class="k">use</span> <span class="nx">App\Http\Controllers\StudentController</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">Illuminate\Support\Facades\Route</span><span class="p">;</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">redirect</span><span class="p">(</span><span class="s1">&#39;/students&#39;</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// Everyone can see the list</span>
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/students&#39;</span><span class="p">,</span> <span class="p">[</span><span class="nx">StudentController</span><span class="o">::</span><span class="na">class</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">])</span><span class="o">-&gt;</span><span class="na">name</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">);</span>
+
+<span class="c1">// Only the teacher can add, edit and delete</span>
+<span class="nx">Route</span><span class="o">::</span><span class="na">middleware</span><span class="p">(</span><span class="s1">&#39;teacher&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">group</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="nx">Route</span><span class="o">::</span><span class="na">resource</span><span class="p">(</span><span class="s1">&#39;students&#39;</span><span class="p">,</span> <span class="nx">StudentController</span><span class="o">::</span><span class="na">class</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">except</span><span class="p">([</span><span class="s1">&#39;index&#39;</span><span class="p">,</span> <span class="s1">&#39;show&#39;</span><span class="p">]);</span>
+<span class="p">});</span>
+
+<span class="c1">// Practice links: turn teacher mode on and off</span>
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/teacher/on&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="nx">session</span><span class="p">([</span><span class="s1">&#39;is_teacher&#39;</span> <span class="o">=&gt;</span> <span class="k">true</span><span class="p">]);</span>
+    <span class="k">return</span> <span class="nx">redirect</span><span class="p">(</span><span class="s1">&#39;/students&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Teacher mode is ON.&#39;</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">Route</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/teacher/off&#39;</span><span class="p">,</span> <span class="k">function</span> <span class="p">()</span> <span class="p">{</span>
+    <span class="nx">session</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">forget</span><span class="p">(</span><span class="s1">&#39;is_teacher&#39;</span><span class="p">);</span>
+    <span class="k">return</span> <span class="nx">redirect</span><span class="p">(</span><span class="s1">&#39;/students&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Teacher mode is OFF.&#39;</span><span class="p">);</span>
+<span class="p">});</span></code></pre></figure>
+<h3>d) Test it</h3>
+<ol>
+<li>Open <code>/students</code> and click <strong>Add Student</strong>. The guard stops you.</li>
+<li>Open <code>/teacher/on</code> and click <strong>Add Student</strong> again. Now the form opens.</li>
+<li>Open <code>/teacher/off</code>. The guard stops you again.</li>
+</ol>
+<div class="two"><figure class="shot "><img src="img/blocked.webp" width="1200" height="612" alt="Teacher mode off: stopped"><figcaption>Teacher mode off: stopped</figcaption></figure><figure class="shot "><img src="img/teacher_on.webp" width="1200" height="612" alt="Teacher mode on: allowed"><figcaption>Teacher mode on: allowed</figcaption></figure></div>
+<div class="note warn">These on and off links are <strong>only for practice</strong>, because anyone can open them. A real app needs a login page. Laravel has ready-made <strong>starter kits</strong> for login, and a ready-made middleware called <code>auth</code>.</div></div></section>
+<section class="step" id="errors"><header><h2>If something goes wrong</h2><p class="lead">Read the error message first. It usually tells you the file and the line.</p></header><div class="body"><div class="scroll"><table class="stack err"><thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead><tbody><tr><td data-l="What you see">“composer” is not recognized</td><td data-l="Why">This is not the Laragon Terminal</td><td data-l="What to do">Open it with the <strong>Terminal</strong> button in Laragon</td></tr><tr><td data-l="What you see">Laravel version is 8, not 13</td><td data-l="Why">PHP was too old when you created the project</td><td data-l="What to do">Do step 1 again, delete the <code>student-app</code> folder, then do step 2 again</td></tr><tr><td data-l="What you see">Your Composer dependencies require a PHP version "&gt;= 8.3.0"</td><td data-l="Why">The terminal is using an old PHP</td><td data-l="What to do">Choose PHP 8.3 in Laragon, then close and open the terminal</td></tr><tr><td data-l="What you see">No connection could be made because the target machine actively refused it</td><td data-l="Why">MySQL is not running</td><td data-l="What to do">Click <strong>Start All</strong> in Laragon</td></tr><tr><td data-l="What you see">Table 'student_app.students' doesn't exist</td><td data-l="Why">The tables were not created</td><td data-l="What to do">Run <code>php artisan migrate</code></td></tr><tr><td data-l="What you see">Add [name] to fillable property to allow mass assignment</td><td data-l="Why"><code>$fillable</code> is missing in the model</td><td data-l="What to do">Check step 7, part b</td></tr><tr><td data-l="What you see">419 Page Expired</td><td data-l="Why"><code>@csrf</code> is missing, or the page was open too long</td><td data-l="What to do">Add <code>@csrf</code> inside the form and refresh</td></tr><tr><td data-l="What you see">Target class [teacher] does not exist</td><td data-l="Why">The short name was not added</td><td data-l="What to do">Check step 14, part b</td></tr><tr><td data-l="What you see">View [students.index] not found</td><td data-l="Why">Wrong file name or folder</td><td data-l="What to do">It must be <code>resources/views/students/index.blade.php</code></td></tr><tr><td data-l="What you see">404 Not Found</td><td data-l="Why">No route for this address</td><td data-l="What to do">Check with <code>php artisan route:list</code></td></tr></tbody></table></div></div></section>
+<section class="step" id="cheat-sheet"><header><h2>Cheat sheet</h2><p class="lead">The commands and code you will use most.</p></header><div class="body"><h3>Commands</h3><div class="scroll"><table class="pairs"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td data-l="Command"><code>php artisan serve</code></td><td data-l="What it does">Run the app</td></tr><tr><td data-l="Command"><code>php artisan make:model Student -mcr</code></td><td data-l="What it does">Make a model, migration and controller</td></tr><tr><td data-l="Command"><code>php artisan make:middleware TeacherOnly</code></td><td data-l="What it does">Make a middleware</td></tr><tr><td data-l="Command"><code>php artisan migrate</code></td><td data-l="What it does">Create the new tables</td></tr><tr><td data-l="Command"><code>php artisan migrate:fresh</code></td><td data-l="What it does">Delete <strong>all</strong> tables and data, then create them again</td></tr><tr><td data-l="Command"><code>php artisan route:list</code></td><td data-l="What it does">Show all routes</td></tr></tbody></table></div><h3>Blade, in views</h3><div class="scroll"><table class="pairs"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody><tr><td data-l="Code"><code>{{ $name }}</code></td><td data-l="What it does">Print a value safely</td></tr><tr><td data-l="Code"><code>@extends('layout')</code></td><td data-l="What it does">Use the layout</td></tr><tr><td data-l="Code"><code>@section('content') ... @endsection</code></td><td data-l="What it does">The content of this page</td></tr><tr><td data-l="Code"><code>@if ... @endif</code></td><td data-l="What it does">Show something only if it is true</td></tr><tr><td data-l="Code"><code>@foreach ... @endforeach</code></td><td data-l="What it does">Repeat for every item</td></tr><tr><td data-l="Code"><code>@csrf</code></td><td data-l="What it does">Security code for forms</td></tr></tbody></table></div><h3>Eloquent, for the database</h3><div class="scroll"><table class="pairs"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody><tr><td data-l="Code"><code>Student::all()</code></td><td data-l="What it does">Get all students</td></tr><tr><td data-l="Code"><code>Student::find(1)</code></td><td data-l="What it does">Get the student with ID 1</td></tr><tr><td data-l="Code"><code>Student::where('course', 'Laravel')-&gt;get()</code></td><td data-l="What it does">Get only the Laravel students</td></tr><tr><td data-l="Code"><code>Student::create($data)</code></td><td data-l="What it does">Add a student</td></tr><tr><td data-l="Code"><code>$student-&gt;update($data)</code></td><td data-l="What it does">Change a student</td></tr><tr><td data-l="Code"><code>$student-&gt;delete()</code></td><td data-l="What it does">Delete a student</td></tr></tbody></table></div></div></section>
+<section class="step" id="homework"><header><h2>Homework</h2><p class="lead">Do these alone, then compare with a friend.</p></header><div class="body">
+<ol>
+<li>Add a <strong>phone</strong> column to the table, the forms and the list. Easy way for practice: change the migration, then run <code>php artisan migrate:fresh</code>.</li>
+<li>Add a rule so that the phone number is required.</li>
+<li>Hide the Edit and Delete buttons when teacher mode is off. Hint: <code>@if (session('is_teacher'))</code></li>
+<li>Make a new app by yourself with the same steps: a <strong>Book</strong> app with title, author and price.</li>
+</ol>
+<h3>What to learn next</h3>
+<p>Login with a starter kit, relationships between tables, search and pages in the list, file upload, and putting your app online.
+The official guide is at <a href="https://laravel.com/docs">laravel.com/docs</a>.</p></div></section>
+<section class="step" id="full-controller"><header><h2>Full controller</h2><p class="lead">The complete file after step 13. If something does not work, compare your file with this one, or copy it all.</p></header><div class="body"><figure class="code"><figcaption><span>app/Http/Controllers/StudentController.php</span><em>replace all</em><button type="button" class="copy" aria-label="Copy code: app/Http/Controllers/StudentController.php">Copy</button></figcaption><pre tabindex="0"><code><span class="cp">&lt;?php</span>
+
+<span class="k">namespace</span> <span class="nx">App\Http\Controllers</span><span class="p">;</span>
+
+<span class="k">use</span> <span class="nx">App\Models\Student</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">Illuminate\Http\Request</span><span class="p">;</span>
+
+<span class="k">class</span> <span class="nc">StudentController</span> <span class="k">extends</span> <span class="nx">Controller</span>
+<span class="p">{</span>
+    <span class="c1">// READ: show all students</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">index</span><span class="p">()</span>
+    <span class="p">{</span>
+        <span class="nv">$students</span> <span class="o">=</span> <span class="nx">Student</span><span class="o">::</span><span class="na">all</span><span class="p">();</span>
+
+        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;students&#39;</span> <span class="o">=&gt;</span> <span class="nv">$students</span><span class="p">]);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// CREATE: show the empty form</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">create</span><span class="p">()</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;students.create&#39;</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// CREATE: save the new student</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">store</span><span class="p">(</span><span class="nx">Request</span> <span class="nv">$request</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$data</span> <span class="o">=</span> <span class="nv">$request</span><span class="o">-&gt;</span><span class="na">validate</span><span class="p">([</span>
+            <span class="s1">&#39;name&#39;</span>   <span class="o">=&gt;</span> <span class="s1">&#39;required|max:100&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;email&#39;</span>  <span class="o">=&gt;</span> <span class="s1">&#39;required|email|unique:students&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;course&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;required&#39;</span><span class="p">,</span>
+        <span class="p">]);</span>
+
+        <span class="nx">Student</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="nv">$data</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">route</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">)</span>
+            <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Student added.&#39;</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// UPDATE: show the form with the old data</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">edit</span><span class="p">(</span><span class="nx">Student</span> <span class="nv">$student</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">&#39;students.edit&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;student&#39;</span> <span class="o">=&gt;</span> <span class="nv">$student</span><span class="p">]);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// UPDATE: save the changes</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">update</span><span class="p">(</span><span class="nx">Request</span> <span class="nv">$request</span><span class="p">,</span> <span class="nx">Student</span> <span class="nv">$student</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$data</span> <span class="o">=</span> <span class="nv">$request</span><span class="o">-&gt;</span><span class="na">validate</span><span class="p">([</span>
+            <span class="s1">&#39;name&#39;</span>   <span class="o">=&gt;</span> <span class="s1">&#39;required|max:100&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;email&#39;</span>  <span class="o">=&gt;</span> <span class="s1">&#39;required|email|unique:students,email,&#39;</span> <span class="o">.</span> <span class="nv">$student</span><span class="o">-&gt;</span><span class="na">id</span><span class="p">,</span>
+            <span class="s1">&#39;course&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;required&#39;</span><span class="p">,</span>
+        <span class="p">]);</span>
+
+        <span class="nv">$student</span><span class="o">-&gt;</span><span class="na">update</span><span class="p">(</span><span class="nv">$data</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">route</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">)</span>
+            <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Student updated.&#39;</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// DELETE: remove the student</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">destroy</span><span class="p">(</span><span class="nx">Student</span> <span class="nv">$student</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$student</span><span class="o">-&gt;</span><span class="na">delete</span><span class="p">();</span>
+
+        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">route</span><span class="p">(</span><span class="s1">&#39;students.index&#39;</span><span class="p">)</span>
+            <span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">&#39;success&#39;</span><span class="p">,</span> <span class="s1">&#39;Student deleted.&#39;</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span></code></pre></figure></div></section>
+</main>
+<div id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script>
+{
+  const live = document.getElementById('live');
+
+  // Older way to copy, for browsers that refuse the clipboard API
+  const oldCopy = text => {
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(box);
+    box.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    box.remove();
+    return ok;
+  };
+
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('.copy');
+    if (!button) return;
+    const code = button.closest('.cmd, .code').querySelector('code');
+    let ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch { ok = oldCopy(code.textContent); }
+    if (!ok) getSelection().selectAllChildren(code);   // last choice: select it for Ctrl + C
+    button.textContent = ok ? 'Copied' : 'Ctrl + C';
+    button.classList.toggle('ok', ok);
+    live.textContent = ok ? 'Copied' : 'The code is selected. Press Ctrl + C.';
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => {
+      button.textContent = 'Copy';
+      button.classList.remove('ok');
+      live.textContent = '';
+    }, 1800);
+  });
+
+  // The menu marks the step on screen and keeps it in view
+  const row = document.querySelector('nav .wrap');
+  const watch = new IntersectionObserver(seen => {
+    const now = seen.find(s => s.isIntersecting);
+    if (!now) return;
+    row.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    const link = row.querySelector(`a[href="#${now.target.id}"]`);
+    link.setAttribute('aria-current', 'true');
+    row.scrollTo({ left: link.offsetLeft - row.offsetLeft - row.clientWidth / 3 });
+  }, { rootMargin: '-20% 0px -75%' });
+  document.querySelectorAll('.step').forEach(s => watch.observe(s));
+}
+</script>
+</body>
+</html>
